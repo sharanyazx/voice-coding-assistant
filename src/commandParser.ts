@@ -233,6 +233,47 @@ const LANGUAGE_EXTENSIONS: Record<string, string> = {
     'text': '.txt',
 };
 
+/** Maps language names to their preferred naming convention */
+const LANGUAGE_CONVENTIONS: Record<string, 'snake' | 'camel' | 'pascal'> = {
+    'python': 'snake',
+    'ruby': 'snake',
+    'c': 'snake',
+    'cpp': 'snake',
+    'c plus plus': 'snake',
+    'c++': 'snake',
+    'rust': 'snake',
+    'php': 'snake',
+    'sql': 'snake',
+    'shell': 'snake',
+    'bash': 'snake',
+    'perl': 'snake',
+    'lua': 'snake',
+
+    'javascript': 'camel',
+    'typescript': 'camel',
+    'kotlin': 'camel',
+    'swift': 'camel',
+    'dart': 'camel',
+
+    'java': 'pascal',
+    'csharp': 'pascal',
+    'c sharp': 'pascal',
+    'c#': 'pascal',
+    'scala': 'pascal',
+};
+
+/** Maps language names to their default base filenames */
+const DEFAULT_FILENAMES: Record<string, string> = {
+    'java': 'Main',
+    'csharp': 'Program',
+    'c sharp': 'Program',
+    'c#': 'Program',
+    'javascript': 'index',
+    'typescript': 'index',
+    'html': 'index',
+    'css': 'style',
+};
+
 // ============================================================================
 // Spoken Number → Digit Conversion
 // ============================================================================
@@ -456,54 +497,12 @@ const COMMAND_PATTERNS: CommandPattern[] = [
     // FILE OPERATIONS
     // ====================================================================
 
-    // "create a c plus plus file" / "create a c sharp file" (multi-word languages)
+    // Generic "create ... file" pattern that captures everything after create/make/new
     {
-        regex: /(?:create|make|new)\s+(?:a\s+)?(c\s+plus\s+plus|c\s+sharp)\s+file(?:\s+(?:named?|called)\s+(\w+))?/i,
+        regex: /(?:create|make|new|add)\s+(?:a\s+)?(.*?)(?:\s+file)?$/i,
         type: CommandType.FILE_CREATE,
-        extract: (match) => {
-            const langRaw = match[1].toLowerCase().replace(/\s+/g, ' ');
-            const explicitName = match[2];
-            return {
-                language: langRaw,
-                fileName: explicitName || 'main',
-            };
-        },
-    },
-
-    // "create a python file" / "make a javascript file" / "create a typescript file named app"
-    {
-        regex: /(?:(?:please|kindly)\s+)?(?:(?:can|could)\s+(?:you\s+))?(?:create|make|new)\s+(?:a\s+)?(\w+)\s+file(?:\s+(?:named?|called)\s+(\w+))?/i,
-        type: CommandType.FILE_CREATE,
-        extract: (match) => {
-            const langOrName = match[1].toLowerCase();
-            const explicitName = match[2];
-
-            // Check if the first word is a known language
-            if (LANGUAGE_EXTENSIONS[langOrName]) {
-                return {
-                    language: langOrName,
-                    fileName: explicitName || 'main',
-                };
-            }
-            // Otherwise treat it as a file name
-            return {
-                fileName: langOrName,
-                language: 'python', // default
-            };
-        },
-    },
-
-    // "create a file called main" / "create file named calculator"
-    {
-        regex: /(?:(?:please|kindly)\s+)?(?:(?:can|could)\s+(?:you\s+))?(?:create|make|new)\s+(?:a\s+)?file\s+(?:named?|called)\s+(\w+)(?:\s+(?:in\s+)?(\w+))?/i,
-        type: CommandType.FILE_CREATE,
-        extract: (match) => {
-            const fileName = match[1];
-            const lang = match[2]?.toLowerCase();
-            return {
-                fileName: fileName,
-                language: lang && LANGUAGE_EXTENSIONS[lang] ? lang : 'python',
-            };
+        extract: (match, text) => {
+            return extractFileInfo(text);
         },
     },
 
@@ -827,6 +826,86 @@ const COMMAND_PATTERNS: CommandPattern[] = [
         extract: () => ({}),
     },
 ];
+
+/**
+ * Normalizes a filename based on the language's naming convention.
+ *
+ * @param name - The extracted name
+ * @param language - The detected language
+ * @returns The normalized filename (without extension)
+ */
+function normalizeFileName(name: string, language: string): string {
+    const convention = LANGUAGE_CONVENTIONS[language] || 'snake';
+
+    // Split into words by spaces, hyphens, or underscores
+    const words = name.split(/[\s_-]+/).filter(w => w.length > 0);
+
+    if (words.length === 0) {
+        return DEFAULT_FILENAMES[language] || 'main';
+    }
+
+    if (convention === 'snake') {
+        // snake_case: all lowercase joined by underscores
+        return words.map(w => w.toLowerCase()).join('_');
+    }
+
+    if (convention === 'pascal') {
+        // PascalCase: first letter of each word capitalized
+        return words.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
+    }
+
+    if (convention === 'camel') {
+        // camelCase: first word lowercase, others capitalized
+        return words.map((w, i) => {
+            if (i === 0) { return w.toLowerCase(); }
+            return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+        }).join('');
+    }
+
+    return name.toLowerCase().replace(/\s+/g, '_');
+}
+
+/**
+ * Extracts the language and a meaningful name from a "create file" request.
+ */
+function extractFileInfo(text: string): { language: string, fileName: string } {
+    const cleaned = text.toLowerCase();
+
+    // 1. Detect language first
+    let detectedLang = 'python'; // Default
+    for (const lang of Object.keys(LANGUAGE_EXTENSIONS)) {
+        // Match language name as a whole word
+        const langRegex = new RegExp(`\\b${lang.replace(/[+]/g, '\\+')}\\b`, 'i');
+        if (langRegex.test(cleaned)) {
+            detectedLang = lang;
+            break;
+        }
+    }
+
+    // 2. Strip filler words and the language name
+    const fillers = [
+        'create', 'make', 'new', 'add', 'please', 'kindly', 'can', 'you',
+        'a', 'an', 'the', 'file', 'script', 'program',
+        'named', 'called', 'named as', 'called as', 'in', 'using', 'with'
+    ];
+
+    // Remove the detected language name from the search for the filename
+    let namePart = cleaned;
+    const langPattern = new RegExp(`\\b${detectedLang.replace(/[+]/g, '\\+')}\\b`, 'gi');
+    namePart = namePart.replace(langPattern, '');
+
+    // Tokenize and filter
+    const words = namePart.split(/[\s!.,?]+/).filter(w => {
+        return w.length > 0 && !fillers.includes(w);
+    });
+
+    const baseName = words.length > 0 ? words.join(' ') : (DEFAULT_FILENAMES[detectedLang] || 'main');
+
+    return {
+        language: detectedLang,
+        fileName: normalizeFileName(baseName, detectedLang)
+    };
+}
 
 // ============================================================================
 // Main Parse Function

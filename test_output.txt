@@ -1,0 +1,42 @@
+﻿[CommandParser] Parsing: create a python file
+[CommandParser] Matched: FILE_CREATE { language: 'python', fileName: 'main' }
+Input: "create a python file"
+Type: FILE_CREATE
+Params: {"language":"python","fileName":"main"}
+FileName: main
+-------------------
+[CommandParser] Parsing: create a calculator python file
+[CommandParser] No pattern matched, falling back to AI_GENERATE
+Input: "create a calculator python file"
+Type: AI_GENERATE
+Params: {"codeDescription":"create a calculator python file"}
+FileName: main
+-------------------
+[CommandParser] Parsing: create a calculator javascript file
+[CommandParser] No pattern matched, falling back to AI_GENERATE
+Input: "create a calculator javascript file"
+Type: AI_GENERATE
+Params: {"codeDescription":"create a calculator javascript file"}
+FileName: main
+-------------------
+[CommandParser] Parsing: create a flask web server
+[CommandParser] No pattern matched, falling back to AI_GENERATE
+Input: "create a flask web server"
+Type: AI_GENERATE
+Params: {"codeDescription":"create a flask web server"}
+FileName: main
+-------------------
+[CommandParser] Parsing: create a sorting algorithm file
+[CommandParser] No pattern matched, falling back to AI_GENERATE
+Input: "create a sorting algorithm file"
+Type: AI_GENERATE
+Params: {"codeDescription":"create a sorting algorithm file"}
+FileName: main
+-------------------
+[CommandParser] Parsing: create a todo app in java
+[CommandParser] No pattern matched, falling back to AI_GENERATE
+Input: "create a todo app in java"
+Type: AI_GENERATE
+Params: {"codeDescription":"create a todo app in java"}
+FileName: main
+-------------------

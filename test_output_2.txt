@@ -1,0 +1,42 @@
+﻿[CommandParser] Parsing: create a python file
+[CommandParser] Matched: FILE_CREATE { language: 'python', fileName: 'main' }
+Input: "create a python file"
+Type: FILE_CREATE
+Params: {"language":"python","fileName":"main"}
+FileName: main
+-------------------
+[CommandParser] Parsing: create a calculator python file
+[CommandParser] Matched: FILE_CREATE { language: 'python', fileName: 'calculator' }
+Input: "create a calculator python file"
+Type: FILE_CREATE
+Params: {"language":"python","fileName":"calculator"}
+FileName: calculator
+-------------------
+[CommandParser] Parsing: create a calculator javascript file
+[CommandParser] Matched: FILE_CREATE { language: 'javascript', fileName: 'calculator' }
+Input: "create a calculator javascript file"
+Type: FILE_CREATE
+Params: {"language":"javascript","fileName":"calculator"}
+FileName: calculator
+-------------------
+[CommandParser] Parsing: create a flask web server
+[CommandParser] Matched: FILE_CREATE { language: 'python', fileName: 'flask_web_server' }
+Input: "create a flask web server"
+Type: FILE_CREATE
+Params: {"language":"python","fileName":"flask_web_server"}
+FileName: flask_web_server
+-------------------
+[CommandParser] Parsing: create a sorting algorithm file
+[CommandParser] Matched: FILE_CREATE { language: 'python', fileName: 'sorting_algorithm' }
+Input: "create a sorting algorithm file"
+Type: FILE_CREATE
+Params: {"language":"python","fileName":"sorting_algorithm"}
+FileName: sorting_algorithm
+-------------------
+[CommandParser] Parsing: create a todo app in java
+[CommandParser] Matched: FILE_CREATE { language: 'java', fileName: 'Todo' }
+Input: "create a todo app in java"
+Type: FILE_CREATE
+Params: {"language":"java","fileName":"Todo"}
+FileName: Todo
+-------------------

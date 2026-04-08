@@ -288,7 +288,8 @@ const WORD_NUMBERS: Record<string, number> = {
     'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70,
     'eighty': 80, 'ninety': 90, 'hundred': 100,
     // Common Whisper mis-transcriptions
-    'to': 2, 'too': 2, 'for': 4, 'fore': 4, 'won': 1,
+    // 'to': 2,
+     'too': 2, 'for': 4, 'fore': 4, 'won': 1,
     'ate': 8, 'tree': 3,
     // Indian accent Whisper variations
     'wan': 1, 'tow': 2, 'fife': 5, 'siks': 6,
